@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="FitForge" />
+  <meta name="theme-color" content="#1D9E75" />
+  <title>FitForge — Demo</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg-primary: #ffffff;
+      --bg-secondary: #f5f5f3;
+      --bg-tertiary: #eeede8;
+      --text-primary: #1a1a1a;
+      --text-secondary: #6b6b68;
+      --text-tertiary: #a0a09c;
+      --border: rgba(0,0,0,0.1);
+      --border-md: rgba(0,0,0,0.18);
+      --teal-900: #04342C;
+      --teal-800: #085041;
+      --teal-600: #0F6E56;
+      --teal-400: #1D9E75;
+      --teal-200: #5DCAA5;
+      --teal-100: #9FE1CB;
+      --teal-50:  #E1F5EE;
+      --blue-50:  #E6F1FB;
+      --blue-800: #0C447C;
+      --red-50:   #FCEBEB;
+      --red-700:  #791F1F;
+      --amber-50: #FAEEDA;
+      --amber-800:#633806;
+      --gray-50:  #F1EFE8;
+      --gray-700: #444441;
+      --radius-md: 8px;
+      --radius-lg: 12px;
+      --radius-xl: 16px;
+      --font: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', sans-serif;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-primary: #1a1a1a;
+        --bg-secondary: #242424;
+        --bg-tertiary: #2e2e2e;
+        --text-primary: #f0f0ee;
+        --text-secondary: #a0a09c;
+        --text-tertiary: #6b6b68;
+        --border: rgba(255,255,255,0.1);
+        --border-md: rgba(255,255,255,0.18);
+        --teal-50: #0a2820;
+        --teal-100: #0d3d30;
+        --teal-200: #1D9E75;
+        --teal-400: #5DCAA5;
+        --blue-50: #0a1f33;
+        --blue-800: #85B7EB;
+        --red-50: #2d0f0f;
+        --red-700: #F09595;
+        --amber-50: #2a1c06;
+        --amber-800: #FAC775;
+        --gray-50: #2a2a28;
+        --gray-700: #D3D1C7;
+      }
+    }
+
+    html, body {
+      height: 100%;
+      font-family: var(--font);
+      background: var(--bg-tertiary);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      overflow: hidden;
+    }
+
+    .phone-shell {
+      width: 100%;
+      max-width: 430px;
+      height: 100dvh;
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    @media (min-width: 500px) {
+      body { align-items: center; padding: 20px 0; background: #e8e8e4; }
+      .phone-shell {
+        height: min(844px, 95dvh);
+        border-radius: 44px;
+        box-shadow: 0 40px 100px rgba(0,0,0,0.25), inset 0 0 0 1px rgba(0,0,0,0.08);
+        overflow: hidden;
+      }
+    }
+
+    /* ── Top bar ── */
+    .topbar {
+      padding: 14px 20px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+      background: var(--bg-primary);
+    }
+    .logo { font-size: 18px; font-weight: 600; color: var(--teal-400); letter-spacing: -0.4px; }
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--teal-400); color: var(--teal-50);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; font-weight: 600;
+    }
+
+    /* ── Screens ── */
+    .screen { display: none; flex: 1; overflow-y: auto; padding: 16px 16px 8px; flex-direction: column; gap: 14px; -webkit-overflow-scrolling: touch; }
+    .screen.active { display: flex; }
+
+    /* ── Bottom Nav ── */
+    .bottomnav {
+      display: flex;
+      border-top: 0.5px solid var(--border);
+      background: var(--bg-primary);
+      flex-shrink: 0;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-btn {
+      flex: 1; padding: 10px 4px 8px;
+      font-size: 10px; color: var(--text-tertiary);
+      background: none; border: none; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      transition: color 0.15s; font-family: var(--font);
+    }
+    .nav-btn.active { color: var(--teal-400); }
+    .nav-icon { font-size: 22px; line-height: 1; }
+
+    /* ── Shared components ── */
+    .section-label {
+      font-size: 11px; font-weight: 600; color: var(--text-secondary);
+      letter-spacing: 0.07em; text-transform: uppercase;
+    }
+    .card {
+      background: var(--bg-secondary); border-radius: var(--radius-lg);
+      padding: 14px; border: 0.5px solid var(--border);
+    }
+    .card-white {
+      background: var(--bg-primary); border-radius: var(--radius-lg);
+      padding: 14px; border: 0.5px solid var(--border);
+    }
+    .screen-title { font-size: 22px; font-weight: 600; color: var(--text-primary); }
+    .screen-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .divider { height: 0.5px; background: var(--border); margin: 12px 0; }
+    .tag {
+      display: inline-block; font-size: 11px;
+      padding: 3px 10px; border-radius: 20px;
+    }
+    .tag-teal { background: var(--teal-50); color: var(--teal-800); }
+    .tag-blue { background: var(--blue-50); color: var(--blue-800); }
+    .tag-gray { background: var(--gray-50); color: var(--gray-700); }
+    .tag-amber { background: var(--amber-50); color: var(--amber-800); }
+
+    /* ── Home screen ── */
+    .greeting { font-size: 22px; font-weight: 600; color: var(--text-primary); }
+    .greeting-sub { font-size: 13px; color: var(--text-secondary); margin-top: 2px; }
+    .streak-card {
+      background: var(--teal-900); border-radius: var(--radius-lg); padding: 16px;
+    }
+    .streak-num { font-size: 44px; font-weight: 700; color: var(--teal-50); line-height: 1; }
+    .streak-lbl { font-size: 12px; color: var(--teal-200); margin-top: 2px; }
+    .streak-badge {
+      background: var(--teal-800); border-radius: var(--radius-md);
+      padding: 6px 12px; font-size: 12px; color: var(--teal-100);
+    }
+    .week-dots { display: flex; gap: 6px; margin-top: 14px; }
+    .dot {
+      width: 34px; height: 34px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 600; flex: 1;
+    }
+    .dot-done { background: var(--teal-400); color: var(--teal-50); }
+    .dot-today { background: var(--teal-200); color: var(--teal-900); }
+    .dot-planned { background: var(--teal-800); color: var(--teal-200); }
+    .dot-rest { background: var(--teal-900); color: var(--teal-800); border: 0.5px solid var(--teal-800); }
+    .stats-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .stat-card { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 12px; }
+    .stat-val { font-size: 22px; font-weight: 600; color: var(--text-primary); }
+    .stat-lbl { font-size: 11px; color: var(--text-secondary); margin-top: 2px; }
+    .stat-delta { font-size: 11px; color: var(--teal-400); margin-top: 4px; }
+    .today-card { background: var(--bg-secondary); border-radius: var(--radius-lg); padding: 14px; border: 0.5px solid var(--border); }
+    .today-name { font-size: 17px; font-weight: 600; color: var(--text-primary); }
+    .today-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .ex-row { display: flex; justify-content: space-between; align-items: center; padding: 5px 0; }
+    .ex-name { font-size: 13px; color: var(--text-primary); }
+    .ex-target { font-size: 12px; color: var(--text-secondary); }
+    .ex-pr { font-size: 11px; color: var(--teal-600); background: var(--teal-50); padding: 1px 7px; border-radius: 10px; }
+    .start-btn {
+      background: var(--teal-400); color: var(--teal-50);
+      border: none; border-radius: var(--radius-md);
+      padding: 13px 18px; font-size: 15px; font-weight: 600;
+      cursor: pointer; margin-top: 14px; width: 100%;
+      transition: background 0.15s; font-family: var(--font);
+    }
+    .start-btn:active { background: var(--teal-600); transform: scale(0.98); }
+
+    /* ── Workout screen ── */
+    .workout-header { display: flex; justify-content: space-between; align-items: center; }
+    .timer-badge {
+      font-size: 14px; color: var(--text-secondary);
+      background: var(--bg-secondary); padding: 5px 12px;
+      border-radius: var(--radius-md); font-variant-numeric: tabular-nums;
+      border: 0.5px solid var(--border);
+    }
+    .exercise-block {
+      background: var(--bg-secondary); border-radius: var(--radius-lg);
+      padding: 14px; border: 0.5px solid var(--border);
+      transition: opacity 0.2s;
+    }
+    .exercise-block.locked { opacity: 0.4; pointer-events: none; }
+    .ex-block-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    .ex-block-last { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .next-target {
+      background: var(--teal-50); border-radius: var(--radius-md);
+      padding: 9px 12px; margin-top: 10px;
+      display: flex; align-items: center; gap: 8px;
+    }
+    .next-target-text { font-size: 12px; color: var(--teal-800); }
+    .next-target-val { font-size: 12px; font-weight: 600; color: var(--teal-600); }
+    .sets-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+    .sets-table th {
+      font-size: 11px; color: var(--text-secondary);
+      text-align: center; padding: 4px; font-weight: 500;
+    }
+    .sets-table td { text-align: center; padding: 5px 3px; }
+    .set-num { font-size: 13px; color: var(--text-secondary); }
+    .set-input {
+      width: 58px; background: var(--bg-primary);
+      border: 0.5px solid var(--border-md); border-radius: 8px;
+      padding: 7px 4px; font-size: 14px; text-align: center;
+      color: var(--text-primary); font-family: var(--font);
+      -moz-appearance: textfield;
+    }
+    .set-input::-webkit-inner-spin-button, .set-input::-webkit-outer-spin-button { -webkit-appearance: none; }
+    .set-done-btn {
+      width: 32px; height: 32px; border-radius: 50%;
+      border: 0.5px solid var(--border-md); background: none;
+      cursor: pointer; font-size: 16px; color: var(--text-tertiary);
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto; transition: all 0.15s;
+    }
+    .set-done-btn.done { background: var(--teal-400); border-color: var(--teal-400); color: #fff; }
+    .progress-bar-bg { height: 4px; background: var(--border); border-radius: 2px; margin-top: 4px; }
+    .progress-bar { height: 4px; background: var(--teal-400); border-radius: 2px; transition: width 0.4s; }
+
+    /* ── Programs screen ── */
+    .program-card {
+      background: var(--bg-secondary); border-radius: var(--radius-lg);
+      padding: 14px; border: 0.5px solid var(--border); cursor: pointer;
+      transition: border-color 0.15s;
+    }
+    .program-card.active-prog { border-color: var(--teal-400); background: var(--teal-50); }
+    .prog-name { font-size: 16px; font-weight: 600; color: var(--text-primary); }
+    .prog-meta { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .prog-tags { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+    .prog-tag {
+      font-size: 11px; background: var(--bg-primary);
+      border: 0.5px solid var(--border); color: var(--text-secondary);
+      padding: 3px 9px; border-radius: 20px;
+    }
+    .prog-weeks { font-size: 11px; color: var(--teal-400); font-weight: 600; }
+    .active-badge {
+      font-size: 11px; background: var(--teal-400); color: var(--teal-50);
+      padding: 3px 9px; border-radius: 20px; font-weight: 600;
+    }
+
+    /* ── Wiki screen ── */
+    .wiki-search {
+      width: 100%; padding: 11px 14px;
+      background: var(--bg-secondary); border: 0.5px solid var(--border);
+      border-radius: var(--radius-md); font-size: 15px;
+      color: var(--text-primary); font-family: var(--font);
+    }
+    .filter-row { display: flex; gap: 6px; flex-wrap: wrap; }
+    .filter-chip {
+      font-size: 12px; padding: 6px 13px; border-radius: 20px;
+      border: 0.5px solid var(--border); background: var(--bg-secondary);
+      color: var(--text-secondary); cursor: pointer; transition: all 0.15s;
+      font-family: var(--font);
+    }
+    .filter-chip.on { background: var(--teal-400); border-color: var(--teal-400); color: var(--teal-50); }
+    .wiki-item {
+      background: var(--bg-secondary); border-radius: var(--radius-md);
+      padding: 12px 14px; border: 0.5px solid var(--border); cursor: pointer;
+    }
+    .wiki-item-name { font-size: 14px; font-weight: 600; color: var(--text-primary); }
+    .wiki-item-sub { font-size: 12px; color: var(--text-secondary); margin-top: 2px; }
+    .wiki-item-tags { display: flex; gap: 5px; margin-top: 7px; flex-wrap: wrap; }
+    .muscle-tag { font-size: 10px; background: var(--blue-50); color: var(--blue-800); padding: 2px 7px; border-radius: 10px; }
+    .equip-tag { font-size: 10px; background: var(--gray-50); color: var(--gray-700); padding: 2px 7px; border-radius: 10px; }
+
+    /* ── Wiki Detail screen ── */
+    .back-btn {
+      background: none; border: none; cursor: pointer; font-family: var(--font);
+      font-size: 14px; color: var(--teal-400); padding: 0; display: flex; align-items: center; gap: 4px;
+    }
+    .muscle-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .muscle-item { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; }
+    .muscle-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+    .muscle-role { font-size: 11px; color: var(--text-secondary); margin-top: 1px; }
+    .muscle-bar-bg { height: 3px; background: var(--border); border-radius: 2px; margin-top: 6px; }
+    .muscle-bar { height: 3px; border-radius: 2px; }
+    .cue-item { display: flex; align-items: flex-start; gap: 10px; }
+    .cue-num {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--teal-50); color: var(--teal-800);
+      font-size: 11px; font-weight: 600;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .cue-text { font-size: 13px; color: var(--text-primary); line-height: 1.55; }
+    .mistake-icon {
+      width: 24px; height: 24px; border-radius: 50%;
+      background: var(--red-50); color: var(--red-700);
+      font-size: 13px; font-weight: 700;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    .prog-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .prog-card-sm { background: var(--bg-secondary); border-radius: var(--radius-md); padding: 10px 12px; }
+    .prog-card-label { font-size: 11px; color: var(--text-secondary); margin-bottom: 3px; }
+    .prog-card-name { font-size: 13px; font-weight: 600; color: var(--text-primary); }
+
+    /* ── Progress screen ── */
+    .chart-area {
+      background: var(--bg-secondary); border-radius: var(--radius-lg);
+      padding: 14px; border: 0.5px solid var(--border);
+    }
+    .chart-title { font-size: 13px; font-weight: 600; color: var(--text-primary); margin-bottom: 12px; }
+    .bar-chart { display: flex; align-items: flex-end; gap: 5px; height: 90px; }
+    .bar-col { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar { width: 100%; background: var(--teal-100); border-radius: 4px 4px 0 0; }
+    .bar.current { background: var(--teal-400); }
+    .bar-lbl { font-size: 10px; color: var(--text-tertiary); }
+    .pr-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 9px 0; border-bottom: 0.5px solid var(--border);
+    }
+    .pr-row:last-child { border-bottom: none; }
+    .pr-name { font-size: 14px; color: var(--text-primary); }
+    .pr-val { font-size: 14px; font-weight: 600; color: var(--teal-400); }
+
+    /* ── Action buttons ── */
+    .action-btn {
+      background: none; border: 0.5px solid var(--border-md);
+      border-radius: var(--radius-md); padding: 10px 14px;
+      font-size: 13px; color: var(--text-primary); cursor: pointer;
+      font-family: var(--font); transition: background 0.15s;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .action-btn:active { background: var(--bg-secondary); }
+    .action-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+<div class="phone-shell">
+
+  <!-- Top bar -->
+  <div class="topbar">
+    <div class="logo">FitForge</div>
+    <div class="avatar">JD</div>
+  </div>
+
+  <!-- ══ HOME ══ -->
+  <div class="screen active" id="screen-home">
+    <div>
+      <div class="greeting">Good morning, Jamie 👋</div>
+      <div class="greeting-sub">Week 4 of Push/Pull/Legs — you're on track</div>
+    </div>
+
+    <div class="streak-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="streak-num">12</div>
+          <div class="streak-lbl">day streak</div>
+        </div>
+        <div style="text-align:right;">
+          <div class="streak-badge">83% this week</div>
+          <div style="font-size:11px;color:var(--teal-200);margin-top:6px;">5 of 6 planned workouts</div>
+        </div>
+      </div>
+      <div class="week-dots">
+        <div class="dot dot-done">M</div>
+        <div class="dot dot-done">T</div>
+        <div class="dot dot-rest">W</div>
+        <div class="dot dot-done">T</div>
+        <div class="dot dot-done">F</div>
+        <div class="dot dot-today">S</div>
+        <div class="dot dot-planned">S</div>
+      </div>
+    </div>
+
+    <div class="section-label">Today's workout</div>
+    <div class="today-card">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="today-name">Push Day A</div>
+          <div class="today-meta">6 exercises · ~55 min</div>
+        </div>
+        <span class="tag tag-teal">Hypertrophy</span>
+      </div>
+      <div style="margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border);display:flex;flex-direction:column;gap:2px;">
+        <div class="ex-row">
+          <span class="ex-name">Bench Press</span>
+          <div style="display:flex;gap:6px;align-items:center;">
+            <span class="ex-target">4×8 @ 80kg</span>
+            <span class="ex-pr">Target ↑</span>
+          </div>
+        </div>
+        <div class="ex-row">
+          <span class="ex-name">Overhead Press</span>
+          <span class="ex-target">3×10 @ 50kg</span>
+        </div>
+        <div class="ex-row">
+          <span class="ex-name">Incline DB Press</span>
+          <span class="ex-target">3×12 @ 26kg</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-tertiary);margin-top:4px;">+ 3 more exercises</div>
+      </div>
+      <button class="start-btn" onclick="showScreen('workout')">Start workout →</button>
+    </div>
+
+    <div class="section-label">Quick stats</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-val">24</div>
+        <div class="stat-lbl">Sessions this month</div>
+        <div class="stat-delta">↑ +4 vs last month</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">18,420</div>
+        <div class="stat-lbl">kg lifted this week</div>
+        <div class="stat-delta">↑ +6% vs last week</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">3</div>
+        <div class="stat-lbl">PRs this month</div>
+        <div class="stat-delta">Bench, OHP, Row</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-val">92%</div>
+        <div class="stat-lbl">Monthly adherence</div>
+        <div class="stat-delta">Excellent ✓</div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <!-- ══ WORKOUT ══ -->
+  <div class="screen" id="screen-workout">
+    <div class="workout-header">
+      <div class="screen-title">Push Day A</div>
+      <div class="timer-badge" id="timer">00:00</div>
+    </div>
+    <div>
+      <div style="font-size:12px;color:var(--text-secondary);margin-bottom:5px;">Session progress: <span id="sets-done">0</span> / 6 exercises</div>
+      <div class="progress-bar-bg"><div class="progress-bar" id="progress-bar" style="width:0%;"></div></div>
+    </div>
+
+    <!-- Exercise 1: Bench Press -->
+    <div class="exercise-block" id="ex-block-1">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:10px;">
+        <div>
+          <div class="ex-block-name">Bench Press</div>
+          <div class="ex-block-last">Last: 77.5kg × 8, 8, 7, 7</div>
+        </div>
+        <button class="action-btn" style="padding:5px 10px;font-size:12px;" onclick="openWikiDetail('Bench Press')">Wiki ↗</button>
+      </div>
+      <div class="next-target">
+        <span style="font-size:15px;color:var(--teal-400);">↑</span>
+        <span class="next-target-text">Target:</span>
+        <span class="next-target-val">80kg × 4×8 — double progression</span>
+      </div>
+      <table class="sets-table">
+        <thead><tr><th>Set</th><th>Weight (kg)</th><th>Reps</th><th>Done</th></tr></thead>
+        <tbody id="bench-sets"></tbody>
+      </table>
+    </div>
+
+    <!-- Exercise 2: Overhead Press -->
+    <div class="exercise-block locked" id="ex-block-2">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div>
+          <div class="ex-block-name">Overhead Press</div>
+          <div class="ex-block-last">Target: 50kg × 3×10</div>
+        </div>
+      </div>
+      <div style="font-size:12px;color:var(--text-tertiary);text-align:center;padding:12px 0;">Complete Bench Press first</div>
+    </div>
+
+    <!-- Exercise 3: Incline DB Press -->
+    <div class="exercise-block locked" id="ex-block-3">
+      <div>
+        <div class="ex-block-name">Incline DB Press</div>
+        <div class="ex-block-last">Target: 26kg × 3×12</div>
+      </div>
+      <div style="font-size:12px;color:var(--text-tertiary);text-align:center;padding:12px 0;">Complete previous exercises first</div>
+    </div>
+
+    <div style="height:8px;"></div>
+  </div>
+
+  <!-- ══ PROGRAMS ══ -->
+  <div class="screen" id="screen-programs">
+    <div>
+      <div class="screen-title">Programs</div>
+      <div class="screen-sub">Ready-to-use plans with built-in progression</div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:10px;">
+
+      <div class="program-card active-prog">
+        <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+          <div class="prog-name">Push / Pull / Legs</div>
+          <span class="active-badge">Active · W4/12</span>
+        </div>
+        <div class="prog-meta">6 days/week · Intermediate · 12 weeks</div>
+        <div class="prog-tags">
+          <span class="prog-tag">Hypertrophy</span>
+          <span class="prog-tag">Gym</span>
+          <span class="prog-tag">Double Progression</span>
+        </div>
+      </div>
+
+      <div class="program-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="prog-name">Beginner Full Body</div>
+          <span class="prog-weeks">8 weeks</span>
+        </div>
+        <div class="prog-meta">3 days/week · Beginner · Linear Progression</div>
+        <div class="prog-tags">
+          <span class="prog-tag">Strength</span>
+          <span class="prog-tag">Gym</span>
+          <span class="prog-tag">Perfect for starters</span>
+        </div>
+      </div>
+
+      <div class="program-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="prog-name">Upper / Lower Split</div>
+          <span class="prog-weeks">10 weeks</span>
+        </div>
+        <div class="prog-meta">4 days/week · Intermediate · Double Progression</div>
+        <div class="prog-tags">
+          <span class="prog-tag">Strength + Size</span>
+          <span class="prog-tag">Gym</span>
+        </div>
+      </div>
+
+      <div class="program-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div class="prog-name">Bodyweight Only</div>
+          <span class="prog-weeks">12 weeks</span>
+        </div>
+        <div class="prog-meta">4 days/week · All levels · RPE-Based</div>
+        <div class="prog-tags">
+          <span class="prog-tag">General Fitness</span>
+          <span class="prog-tag">No Equipment</span>
+        </div>
+      </div>
+
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <!-- ══ WIKI LIST ══ -->
+  <div class="screen" id="screen-wiki">
+    <div class="screen-title">Exercise Wiki</div>
+    <input class="wiki-search" id="wiki-search" placeholder="Search exercises..." oninput="filterWiki()" />
+    <div class="filter-row" id="filter-row">
+      <button class="filter-chip on" onclick="setFilter(this,'all')">All</button>
+      <button class="filter-chip" onclick="setFilter(this,'Chest')">Chest</button>
+      <button class="filter-chip" onclick="setFilter(this,'Back')">Back</button>
+      <button class="filter-chip" onclick="setFilter(this,'Legs')">Legs</button>
+      <button class="filter-chip" onclick="setFilter(this,'Shoulders')">Shoulders</button>
+      <button class="filter-chip" onclick="setFilter(this,'Arms')">Arms</button>
+    </div>
+    <div id="wiki-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <!-- ══ WIKI DETAIL ══ -->
+  <div class="screen" id="screen-wiki-detail">
+    <button class="back-btn" onclick="showScreen('wiki')">← Back to Wiki</button>
+    <div id="wiki-detail-content"></div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <!-- ══ PROGRESS ══ -->
+  <div class="screen" id="screen-progress">
+    <div class="screen-title">Progress</div>
+
+    <div class="chart-area">
+      <div class="chart-title">Bench Press — 8 week progression (kg)</div>
+      <div class="bar-chart">
+        <div class="bar-col"><div class="bar" style="height:43px;"></div><div class="bar-lbl">W1</div></div>
+        <div class="bar-col"><div class="bar" style="height:49px;"></div><div class="bar-lbl">W2</div></div>
+        <div class="bar-col"><div class="bar" style="height:49px;"></div><div class="bar-lbl">W3</div></div>
+        <div class="bar-col"><div class="bar" style="height:55px;"></div><div class="bar-lbl">W4</div></div>
+        <div class="bar-col"><div class="bar" style="height:61px;"></div><div class="bar-lbl">W5</div></div>
+        <div class="bar-col"><div class="bar" style="height:64px;"></div><div class="bar-lbl">W6</div></div>
+        <div class="bar-col"><div class="bar" style="height:70px;"></div><div class="bar-lbl">W7</div></div>
+        <div class="bar-col"><div class="bar current" style="height:77px;"></div><div class="bar-lbl">W8</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;margin-top:8px;">
+        <span style="font-size:12px;color:var(--text-secondary);">Start: 65kg</span>
+        <span style="font-size:12px;font-weight:600;color:var(--teal-400);">Now: 77.5kg (+12.5kg)</span>
+      </div>
+    </div>
+
+    <div class="section-label">Personal records</div>
+    <div class="card-white">
+      <div class="pr-row"><span class="pr-name">Bench Press</span><span class="pr-val">80kg × 8</span></div>
+      <div class="pr-row"><span class="pr-name">Overhead Press</span><span class="pr-val">52.5kg × 8</span></div>
+      <div class="pr-row"><span class="pr-name">Squat</span><span class="pr-val">110kg × 5</span></div>
+      <div class="pr-row"><span class="pr-name">Deadlift</span><span class="pr-val">140kg × 3</span></div>
+      <div class="pr-row"><span class="pr-name">Pull-up</span><span class="pr-val">BW+15kg × 8</span></div>
+    </div>
+
+    <div class="chart-area">
+      <div class="chart-title">Weekly volume by muscle group</div>
+      <div class="bar-chart">
+        <div class="bar-col"><div class="bar" style="height:52px;background:#B5D4F4;"></div><div class="bar-lbl">Chest</div></div>
+        <div class="bar-col"><div class="bar" style="height:68px;background:var(--teal-100);"></div><div class="bar-lbl">Back</div></div>
+        <div class="bar-col"><div class="bar" style="height:80px;background:#C0DD97;"></div><div class="bar-lbl">Legs</div></div>
+        <div class="bar-col"><div class="bar" style="height:40px;background:#F5C4B3;"></div><div class="bar-lbl">Shldrs</div></div>
+        <div class="bar-col"><div class="bar" style="height:34px;background:#F4C0D1;"></div><div class="bar-lbl">Arms</div></div>
+      </div>
+    </div>
+    <div style="height:8px;"></div>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav class="bottomnav">
+    <button class="nav-btn active" onclick="showScreen('home')"><span class="nav-icon">🏠</span>Home</button>
+    <button class="nav-btn" onclick="showScreen('workout')"><span class="nav-icon">⚡</span>Workout</button>
+    <button class="nav-btn" onclick="showScreen('programs')"><span class="nav-icon">📋</span>Programs</button>
+    <button class="nav-btn" onclick="showScreen('wiki')"><span class="nav-icon">📖</span>Wiki</button>
+    <button class="nav-btn" onclick="showScreen('progress')"><span class="nav-icon">📈</span>Progress</button>
+  </nav>
+</div>
+
+<script>
+const exercises = [
+  {name:"Bench Press",muscle:"Chest",equip:"Barbell",diff:"Intermediate",note:"Horizontal push compound"},
+  {name:"Incline DB Press",muscle:"Chest",equip:"Dumbbell",diff:"Intermediate",note:"Upper chest emphasis"},
+  {name:"Cable Fly",muscle:"Chest",equip:"Cable",diff:"Beginner",note:"Isolation with high stretch"},
+  {name:"Push-up",muscle:"Chest",equip:"Bodyweight",diff:"Beginner",note:"Fundamental push pattern"},
+  {name:"Pull-up",muscle:"Back",equip:"Bodyweight",diff:"Intermediate",note:"Vertical pull, lat focus"},
+  {name:"Barbell Row",muscle:"Back",equip:"Barbell",diff:"Intermediate",note:"Horizontal pull compound"},
+  {name:"Lat Pulldown",muscle:"Back",equip:"Cable",diff:"Beginner",note:"Vertical pull machine"},
+  {name:"Deadlift",muscle:"Back",equip:"Barbell",diff:"Advanced",note:"Full posterior chain"},
+  {name:"Squat",muscle:"Legs",equip:"Barbell",diff:"Intermediate",note:"King of leg exercises"},
+  {name:"Romanian Deadlift",muscle:"Legs",equip:"Barbell",diff:"Intermediate",note:"Hip hinge, hamstring focus"},
+  {name:"Leg Press",muscle:"Legs",equip:"Machine",diff:"Beginner",note:"Quad-dominant push"},
+  {name:"Bulgarian Split Squat",muscle:"Legs",equip:"Dumbbell",diff:"Advanced",note:"Unilateral leg strength"},
+  {name:"Overhead Press",muscle:"Shoulders",equip:"Barbell",diff:"Intermediate",note:"Vertical press compound"},
+  {name:"Lateral Raise",muscle:"Shoulders",equip:"Dumbbell",diff:"Beginner",note:"Medial delt isolation"},
+  {name:"Face Pull",muscle:"Shoulders",equip:"Cable",diff:"Beginner",note:"Rear delt + rotator cuff"},
+  {name:"Barbell Curl",muscle:"Arms",equip:"Barbell",diff:"Beginner",note:"Bicep mass builder"},
+  {name:"Tricep Dip",muscle:"Arms",equip:"Bodyweight",diff:"Intermediate",note:"Compound tricep movement"},
+  {name:"Hammer Curl",muscle:"Arms",equip:"Dumbbell",diff:"Beginner",note:"Brachialis + bicep"},
+];
+
+const wikiData = {
+  "Pull-up": {
+    muscles:[
+      {name:"Latissimus dorsi",role:"Primary mover",pct:95},
+      {name:"Biceps brachii",role:"Primary mover",pct:80},
+      {name:"Rear deltoid",role:"Secondary",pct:55},
+      {name:"Rhomboids",role:"Secondary",pct:50},
+      {name:"Lower trapezius",role:"Stabiliser",pct:35},
+      {name:"Core",role:"Stabiliser",pct:30},
+    ],
+    cues:[
+      "Dead hang start — fully extend arms, pack shoulders down before each rep",
+      "Drive elbows down and back, as if bending the bar around your body",
+      "Lead with the chest, not the chin — lean slightly back as you pull",
+      "Squeeze at the top — hold 1 second with lats fully contracted",
+      "Lower with control — 2–3 second eccentric, resist the drop",
+      "Grip width: slightly wider than shoulder-width for maximum lat stretch",
+    ],
+    mistakes:[
+      "Shrugging shoulders up — traps take over, lats disengage",
+      "Half reps — not reaching full extension kills lat stretch and growth",
+      "Kipping or swinging — hides weakness, raises shoulder injury risk",
+      "Pulling with arms only — failing to initiate from the lats limits load",
+      "Grip confusion — supinated (chin-up) = more bicep; pronated = more lat",
+    ],
+    progressions:[
+      {label:"Can't do one yet",name:"Band-assisted pull-up"},
+      {label:"Building up",name:"Negative pull-ups (eccentric)"},
+      {label:"Next step",name:"Weighted pull-up (belt + plates)"},
+      {label:"Advanced",name:"Archer or L-sit pull-up"},
+    ],
+    tags:["Bodyweight / Weighted","Pull bar","Intermediate"],
+    pr:"BW+15kg × 8"
+  },
+  "Bench Press": {
+    muscles:[
+      {name:"Pectoralis major",role:"Primary mover",pct:90},
+      {name:"Anterior deltoid",role:"Primary mover",pct:65},
+      {name:"Triceps brachii",role:"Primary mover",pct:60},
+      {name:"Serratus anterior",role:"Stabiliser",pct:35},
+      {name:"Core / lats",role:"Stabiliser",pct:25},
+    ],
+    cues:[
+      "Arch your upper back and retract your shoulder blades before unracking",
+      "Plant feet flat on the floor, leg drive into the bench",
+      "Grip: 1–2 thumb-widths outside shoulder width, thumbs wrapped",
+      "Lower the bar to mid-chest (nipple line), slight flare of elbows ~45°",
+      "Press in a slight arc — back toward the rack as you drive up",
+      "Full lockout at the top, squeeze chest hard",
+    ],
+    mistakes:[
+      "Bouncing the bar off the chest — momentum replaces strength",
+      "Flaring elbows 90° — extreme shoulder stress over time",
+      "Uneven bar path — usually a weaker side, address with DB work",
+      "Not using leg drive — leaving 10–15% of your press on the table",
+      "Wrists rolling back — keep neutral, use a false grip if needed",
+    ],
+    progressions:[
+      {label:"Too heavy",name:"Dumbbell bench press"},
+      {label:"Targeting upper",name:"Incline DB press"},
+      {label:"Next step",name:"Pause bench press"},
+      {label:"Advanced",name:"Floor press / board press"},
+    ],
+    tags:["Barbell","Flat bench","Intermediate"],
+    pr:"80kg × 8"
+  }
+};
+
+function getDefaultWiki(ex) {
+  return {
+    muscles:[
+      {name:ex.muscle+" (primary)",role:"Primary mover",pct:85},
+      {name:"Supporting muscles",role:"Secondary",pct:50},
+      {name:"Core / stabilisers",role:"Stabiliser",pct:30},
+    ],
+    cues:[
+      "Maintain a neutral spine throughout the movement",
+      "Control the eccentric (lowering) phase for 2–3 seconds",
+      "Full range of motion — partial reps reduce muscle stimulus",
+      "Breathe: inhale before the rep, exhale on exertion",
+    ],
+    mistakes:[
+      "Using momentum instead of muscular control",
+      "Partial reps — not completing the full range of motion",
+      "Neglecting warm-up sets before working weight",
+    ],
+    progressions:[
+      {label:"Easier",name:"Bodyweight / machine variation"},
+      {label:"Standard",name:ex.name},
+      {label:"Harder",name:"Add weight or resistance"},
+      {label:"Advanced",name:"Unilateral variation"},
+    ],
+    tags:[ex.equip, ex.diff],
+    pr:null
+  };
+}
+
+let activeFilter = 'all';
+
+function renderWiki() {
+  const q = document.getElementById('wiki-search').value.toLowerCase();
+  let list = activeFilter === 'all' ? exercises : exercises.filter(e => e.muscle === activeFilter);
+  if(q) list = list.filter(e => e.name.toLowerCase().includes(q) || e.muscle.toLowerCase().includes(q) || e.equip.toLowerCase().includes(q));
+  document.getElementById('wiki-list').innerHTML = list.map(e => `
+    <div class="wiki-item" onclick="openWikiDetail('${e.name}')">
+      <div class="wiki-item-name">${e.name}</div>
+      <div class="wiki-item-sub">${e.note}</div>
+      <div class="wiki-item-tags">
+        <span class="muscle-tag">${e.muscle}</span>
+        <span class="equip-tag">${e.equip}</span>
+        <span class="equip-tag">${e.diff}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setFilter(el, val) {
+  document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('on'));
+  el.classList.add('on');
+  activeFilter = val;
+  renderWiki();
+}
+
+function filterWiki() { renderWiki(); }
+
+function openWikiDetail(name) {
+  const ex = exercises.find(e => e.name === name) || {name, muscle:'', equip:'', diff:'', note:''};
+  const d = wikiData[name] || getDefaultWiki(ex);
+  const muscleRows = d.muscles.map(m => `
+    <div class="muscle-item">
+      <div class="muscle-name">${m.name}</div>
+      <div class="muscle-role">${m.role}</div>
+      <div class="muscle-bar-bg"><div class="muscle-bar" style="width:${m.pct}%;background:var(--teal-400);"></div></div>
+    </div>
+  `).join('');
+  const cueRows = d.cues.map((c,i) => `
+    <div class="cue-item">
+      <div class="cue-num">${i+1}</div>
+      <div class="cue-text">${c}</div>
+    </div>
+  `).join('');
+  const mistakeRows = d.mistakes.map(m => `
+    <div class="cue-item">
+      <div class="mistake-icon">✕</div>
+      <div class="cue-text">${m}</div>
+    </div>
+  `).join('');
+  const progCards = d.progressions.map(p => `
+    <div class="prog-card-sm">
+      <div class="prog-card-label">${p.label}</div>
+      <div class="prog-card-name">${p.name}</div>
+    </div>
+  `).join('');
+  const tagHtml = d.tags.map(t => `<span class="tag tag-gray">${t}</span>`).join('');
+  const prHtml = d.pr ? `<span class="tag tag-teal">PR: ${d.pr}</span>` : '';
+
+  document.getElementById('wiki-detail-content').innerHTML = `
+    <div style="margin-bottom:6px;">
+      <div style="font-size:22px;font-weight:700;color:var(--text-primary);">${name}</div>
+      <div style="font-size:13px;color:var(--text-secondary);margin-top:2px;">${ex.note || 'Compound movement'}</div>
+    </div>
+    <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;">${tagHtml}${prHtml}</div>
+    <div class="divider"></div>
+    <div class="section-label" style="margin-bottom:10px;">Muscles worked</div>
+    <div class="muscle-grid" style="margin-bottom:14px;">${muscleRows}</div>
+    <div class="divider"></div>
+    <div class="section-label" style="margin-bottom:10px;">Technique cues</div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">${cueRows}</div>
+    <div class="divider"></div>
+    <div class="section-label" style="margin-bottom:10px;">Common mistakes</div>
+    <div style="display:flex;flex-direction:column;gap:9px;margin-bottom:14px;">${mistakeRows}</div>
+    <div class="divider"></div>
+    <div class="section-label" style="margin-bottom:10px;">Progressions & regressions</div>
+    <div class="prog-grid-2">${progCards}</div>
+  `;
+  showScreen('wiki-detail');
+}
+
+renderWiki();
+
+// Workout sets
+const benchSets = [{w:80,r:8},{w:80,r:8},{w:80,r:8},{w:80,r:8}];
+let doneSets = 0;
+
+function renderSets() {
+  document.getElementById('bench-sets').innerHTML = benchSets.map((s,i) => `
+    <tr>
+      <td class="set-num">${i+1}</td>
+      <td><input class="set-input" type="number" value="${s.w}" min="0" step="2.5" /></td>
+      <td><input class="set-input" type="number" value="${s.r}" min="0" max="30" /></td>
+      <td><button class="set-done-btn" id="setbtn-${i}" onclick="toggleSet(${i})">✓</button></td>
+    </tr>
+  `).join('');
+}
+
+function toggleSet(i) {
+  const btn = document.getElementById('setbtn-'+i);
+  const wasDone = btn.classList.contains('done');
+  btn.classList.toggle('done');
+  doneSets = wasDone ? Math.max(0, doneSets-1) : doneSets+1;
+  document.getElementById('sets-done').textContent = Math.min(doneSets, 6);
+  document.getElementById('progress-bar').style.width = Math.round((doneSets/6)*100)+'%';
+  if(doneSets >= 4) {
+    document.getElementById('ex-block-2').classList.remove('locked');
+    document.getElementById('ex-block-3').classList.remove('locked');
+  }
+}
+
+renderSets();
+
+// Timer
+let timerSec = 0, timerInt = null;
+function startTimer() {
+  if(timerInt) return;
+  timerInt = setInterval(() => {
+    timerSec++;
+    const m = String(Math.floor(timerSec/60)).padStart(2,'0');
+    const s = String(timerSec%60).padStart(2,'0');
+    document.getElementById('timer').textContent = m+':'+s;
+  }, 1000);
+}
+
+// Screen navigation
+function showScreen(name) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('screen-'+name).classList.add('active');
+  const map = {home:0,workout:1,programs:2,wiki:3,'wiki-detail':3,progress:4};
+  const idx = map[name];
+  if(idx !== undefined) document.querySelectorAll('.nav-btn')[idx].classList.add('active');
+  if(name === 'workout') startTimer();
+  document.getElementById('screen-'+name).scrollTop = 0;
+}
+</script>
+</body>
+</html>
